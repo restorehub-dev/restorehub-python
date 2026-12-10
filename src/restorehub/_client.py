@@ -6,6 +6,7 @@ from types import TracebackType
 import httpx
 
 from ._base import DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT, AsyncTransport, SyncTransport
+from ._extras import AsyncMembers, AsyncWidget, Members, Widget
 from ._generated import _AsyncNamespaces, _Namespaces
 
 
@@ -31,6 +32,8 @@ class RestoreHub(_Namespaces):
             api_key, base_url, timeout, max_retries, default_headers, http_client=http_client
         )
         self._init_namespaces(self._transport)
+        self.members: Members = Members(self._transport)
+        self.widget: Widget = Widget(self._transport)
 
     def close(self) -> None:
         self._transport.close()
@@ -61,6 +64,8 @@ class AsyncRestoreHub(_AsyncNamespaces):
             api_key, base_url, timeout, max_retries, default_headers, http_client=http_client
         )
         self._init_namespaces(self._transport)
+        self.members: AsyncMembers = AsyncMembers(self._transport)
+        self.widget: AsyncWidget = AsyncWidget(self._transport)
 
     async def aclose(self) -> None:
         await self._transport.aclose()

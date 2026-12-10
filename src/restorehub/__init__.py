@@ -1,6 +1,6 @@
 """Official Python SDK for the Restore Hub API."""
 
-from . import models, webhooks
+from . import models, oauth, webhooks
 from ._client import AsyncRestoreHub, RestoreHub
 from ._errors import (
     APIConnectionError,
@@ -37,5 +37,6 @@ __all__ = [
     "WebhookVerificationError",
     "__version__",
     "models",
+    "oauth",
     "webhooks",
 ]

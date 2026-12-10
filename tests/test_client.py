@@ -188,7 +188,7 @@ def test_every_operation_hits_its_route(client):
         if ns_name.startswith("_"):
             continue
         for name, fn in inspect.getmembers(ns, inspect.ismethod):
-            if name.startswith("_") or name.startswith("iter_"):
+            if name.startswith("_") or name.startswith("iter_") or name == "check_membership":  # hand-written, not in spec yet
                 continue
             sig = inspect.signature(fn)
             args = [

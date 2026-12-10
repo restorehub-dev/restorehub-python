@@ -18,6 +18,46 @@ pip install restorehub
 
 Requires Python 3.10+.
 
+## Login with Restore Hub (OIDC)
+
+The main way to add Restore Hub to your app. Restore Hub is a standard OpenID Connect provider:
+issuer `https://api.restorehub.net/api/oauth2`, discovery at
+`https://api.restorehub.net/.well-known/openid-configuration`, authorization code + PKCE (S256),
+scopes `openid profile email guilds offline_access`. Each OAuth client (`rhc_...`) is bound to one
+Restore Hub server: signing in verifies the member on that server, and `sub` is their Discord user id.
+
+Any OIDC library works (Authlib, etc.). Or use the sync helpers in `restorehub.oauth`
+(`verify_id_token` needs `pip install "restorehub[oauth]"`):
+
+```python
+from restorehub import oauth
+
+# 1. Redirect. Keep code_verifier, state and nonce in the session.
+auth = oauth.create_authorization_url(
+    client_id="rhc_...", redirect_uri="https://app.example.com/callback", scope="openid profile email guilds"
+)
+redirect(auth["url"])
+
+# 2. Callback: check state, exchange the code (omit client_secret for public clients).
+tokens = oauth.exchange_code(
+    client_id="rhc_...", client_secret=SECRET, code=code,
+    redirect_uri="https://app.example.com/callback", code_verifier=auth["code_verifier"],
+)
+
+# 3. Verify the id_token (RS256 via JWKS, iss, aud, exp, nonce).
+claims = oauth.verify_id_token(tokens["id_token"], client_id="rhc_...", nonce=auth["nonce"])
+claims["sub"]  # Discord user id
+
+info = oauth.userinfo(tokens["access_token"])  # includes "guilds" with that scope
+new = oauth.refresh_token(client_id="rhc_...", client_secret=SECRET, refresh_token=tokens["refresh_token"])
+```
+
+Errors from the token endpoint raise `oauth.OAuthError`; a bad id_token raises `oauth.IdTokenError`.
+
+Membership checks: `client.members.check_membership({"discordUserId": ..., "guildId": ...})`.
+The widget is deprecated: `widget.verify_token_widget` and `widget.membership_widget` emit a
+`DeprecationWarning`.
+
 ## Quickstart
 
 ```python

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "restorehub"
-version = "1.0.0"
+version = "1.1.0"
 description = "Official Python SDK for the Restore Hub API (Discord verification, backups and member restore)"
 readme = "README.md"
 license = "MIT"
@@ -28,7 +28,8 @@ Source = "https://github.com/restorehub-dev/restorehub-python"
 Changelog = "https://github.com/restorehub-dev/restorehub-python/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "ruff>=0.5", "mypy>=1.10", "fastapi", "flask", "httpx"]
+oauth = ["cryptography>=42"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "ruff>=0.5", "mypy>=1.10", "fastapi", "flask", "httpx", "cryptography>=42"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/restorehub"]
